@@ -32,3 +32,22 @@ form.addEventListener('submit', async event => {
     result.textContent = error.message || 'Please try again.';
   } finally { submit.disabled = false; }
 });
+
+const timer = document.querySelector('.clock-units');
+const deadline = Date.parse(document.getElementById('update-date').dateTime);
+const units = Array.from(timer.querySelectorAll('[data-unit]'));
+function updateCountdown() {
+  const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  const values = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
+  for (const [index, node] of units.entries()) {
+    const value = String(values[index]).padStart(2, '0');
+    if (node.textContent !== value) node.textContent = value;
+  }
+  timer.hidden = false;
+  if (seconds === 0) {
+    document.getElementById('update-copy').textContent = 'The 30-day countdown has ended. You can still request early access below. We’ll send invitations by email.';
+    return;
+  }
+  window.setTimeout(updateCountdown, 1000);
+}
+updateCountdown();
