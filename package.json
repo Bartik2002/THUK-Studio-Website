@@ -4,12 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "start": "node --env-file-if-exists=.env.local server/start.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
+    "express": "^5.3.0",
     "framer-motion": "latest",
     "gsap": "latest",
     "lucide-react": "latest",
@@ -17,6 +19,5 @@
     "react-dom": "latest",
     "react-router-dom": "latest",
     "vite": "latest"
-  },
-  "devDependencies": {}
+  }
 }

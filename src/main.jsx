@@ -4,6 +4,7 @@ import { BrowserRouter, Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useInView } from 'framer-motion'
 import { ArrowDownRight, ArrowUpRight, ArrowLeft, Menu, X, Plus, Check, Moon, Sun, PenTool, Camera, BriefcaseBusiness, Mail, MapPin, Sparkles } from 'lucide-react'
 import './styles.css'
+import {Admin,Blogs,Social} from './Journal.jsx'
 import thukLogo from './assets/thukstudio-logo-horizontal.png'
 
 const memeGifs = {
@@ -49,7 +50,7 @@ function BrandLogo() { return <span className="brand-logo"><span className="logo
 
 function Navbar({ theme, toggleTheme }) {
  const [open, setOpen] = useState(false); const location = useLocation(); useEffect(() => setOpen(false), [location.pathname]);
- const items = [['/', 'HOME'], ['/about', 'ABOUT'], ['/services', 'SERVICES'], ['/work', 'WORK'], ['/insights', 'INSIGHTS'], ['/careers', 'CAREERS']]
+ const items = [['/', 'HOME'], ['/about', 'ABOUT'], ['/services', 'SERVICES'], ['/work', 'WORK'], ['/insights', 'INSIGHTS'], ['/blogs','BLOGS'], ['/social','SOCIAL'], ['/careers', 'CAREERS']]
  return <>
   <header className="nav"><Link to="/" className="logo" aria-label="THUK Studio home"><BrandLogo/></Link><nav>{items.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}</nav><button className="theme-toggle" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} onClick={toggleTheme}>{theme === 'dark' ? <Sun size={14}/> : <Moon size={14}/>}<span>{theme === 'dark' ? 'LIGHT' : 'DARK'}</span></button><Link className="talk-link" to="/contact">LET’S TALK <ArrowUpRight size={15}/></Link><button className="menu-btn" aria-label="Open menu" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button></header>
   <AnimatePresence>{open && <motion.aside className="mobile-menu" initial={{ clipPath: 'circle(0% at 92% 6%)' }} animate={{ clipPath: 'circle(150% at 92% 6%)' }} exit={{ clipPath: 'circle(0% at 92% 6%)' }} transition={{ duration: .55, ease: [0.77,0,.18,1] }}><div className="mobile-menu-top"><span>MENU / 01</span><button aria-label="Close menu" onClick={() => setOpen(false)}><X/></button></div>{[...items, ['/contact', 'CONTACT']].map(([to,label], i) => <Link onClick={() => setOpen(false)} key={to} to={to}><i>0{i + 1}</i>{label}<ArrowUpRight/></Link>)}<p>STRATEGY, CREATIVITY &amp;<br/>INTELLIGENCE FOR WHAT’S NEXT.</p></motion.aside>}</AnimatePresence>
@@ -67,6 +68,8 @@ function Home() { return <main>
  <WorkBuffer />
  <ServicesPreview />
  <Approach />
+ <Blogs/>
+ <Social/>
  </main> }
 
 function WorkTile({ project, large = false }) { return <Link to={`/work/${project.slug}`} className={`work-tile ${project.color} ${large ? 'large' : ''}`}><div className="tile-index">{project.year}<span>{project.type}</span></div><div className="tile-art"><div className="shape"/><strong>{project.name.split('\n').map((s,i)=><React.Fragment key={i}>{s}{i === 0 && <br/>}</React.Fragment>)}</strong></div><div className="tile-bottom"><span>{project.caption}</span><ArrowUpRight/></div></Link> }
@@ -101,5 +104,7 @@ const unlockWords=['CREATIVITY','MARKETING','STRATEGY','AI','CAMPAIGNS']
 function Preloader(){const [progress,setProgress]=useState(1);const [word,setWord]=useState(unlockWords[0]);const [show,setShow]=useState(true);useEffect(()=>{let frame,finish;const started=performance.now(),duration=2600;const tick=now=>{const amount=Math.min(1,(now-started)/duration);setProgress(amount===1?101:Math.max(1,Math.ceil(amount*100)));setWord(unlockWords[Math.floor((now-started)/115)%unlockWords.length]);if(amount<1)frame=requestAnimationFrame(tick);else finish=setTimeout(()=>setShow(false),260)};frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);clearTimeout(finish)}},[]);return <AnimatePresence>{show&&<motion.div className="preloader" initial={{opacity:1}} exit={{opacity:0,scale:1.03,transition:{duration:.38,ease:[.7,0,.3,1]}}} aria-label="Loading THUK Studio"><div className="preloader-noise"/><div className="preloader-top"><span>THUK.STUDIO / 2026</span><span>PLEASE WAIT</span></div><div className="unlock-lockup"><span>UNLOCKING</span><motion.strong key={word} initial={{y:35,opacity:0,rotate:2}} animate={{y:0,opacity:1,rotate:0}} exit={{y:-25,opacity:0}} transition={{duration:.16}}>{word}</motion.strong></div><div className="preloader-bottom"><span className="preloader-count">{String(progress).padStart(3,'0')}%</span><div className="preloader-track"><i style={{width:`${Math.min(progress,100)}%`}}/></div><span>BUFFERING POSSIBILITY</span></div></motion.div>}</AnimatePresence>}
 
 function App(){ const [theme,setTheme]=useState(() => localStorage.getItem('thuk-theme') || 'dark'); useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem('thuk-theme',theme)},[theme]); return <><Preloader/><BrowserRouter><ScrollTop/><CustomCursor/><Navbar theme={theme} toggleTheme={()=>setTheme(theme === 'dark' ? 'light' : 'dark')}/><AnimatePresence mode="wait"><RoutesContent/></AnimatePresence><Footer/></BrowserRouter></> }
-function RoutesContent(){ const path=useLocation().pathname; let C=Home; if(path==='/about')C=About; else if(path==='/services')C=ServicesPage; else if(path==='/work')C=Work; else if(path.startsWith('/work/'))C=ProjectDetail; else if(path==='/insights')C=Insights; else if(path.startsWith('/insights/'))C=Article; else if(path==='/careers')C=Careers; else if(path==='/contact')C=Contact; return <motion.div key={path} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.3}}><C/></motion.div> }
+function RoutesContent(){ const path=useLocation().pathname; let C=Home; if(path==='/admin')C=Admin; else if(path==='/blogs')C=BlogPage; else if(path==='/social')C=SocialPage; else if(path==='/about')C=About; else if(path==='/services')C=ServicesPage; else if(path==='/work')C=Work; else if(path.startsWith('/work/'))C=ProjectDetail; else if(path==='/insights')C=Insights; else if(path.startsWith('/insights/'))C=Article; else if(path==='/careers')C=Careers; else if(path==='/contact')C=Contact; return <motion.div key={path} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.3}}><C/></motion.div> }
+function BlogPage(){return <main className="journal-page"><Blogs/></main>}
+function SocialPage(){return <main className="journal-page"><Social/></main>}
 createRoot(document.getElementById('root')).render(<App />)
