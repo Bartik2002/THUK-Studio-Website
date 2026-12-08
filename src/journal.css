@@ -22,3 +22,8 @@ main.journal-page:has(>.journal){padding:0}
 .password-row{display:grid;grid-template-columns:minmax(0,1fr) 48px}
 .blog-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;max-width:1000px}
 .blog-gallery:empty{display:none}
+.blog-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
+.journal .blog-card{display:flex;flex-direction:column;gap:12px;border:1px solid currentColor;padding:20px;text-decoration:none}
+.blog-card img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.blog-card p{line-height:1.5;margin:0}.blog-card span{margin-top:auto;padding-top:12px;text-decoration:underline}
+.journal .references-title{font-size:1.5rem;margin-top:2rem}

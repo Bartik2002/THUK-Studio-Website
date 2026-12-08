@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react'
-import {Link} from 'react-router-dom'
+import {Link,useLocation} from 'react-router-dom'
 import {Eye, EyeOff} from 'lucide-react'
 import './journal.css'
 
@@ -22,12 +22,39 @@ export function Blogs() {
   useEffect(()=>{api('blogs').then(setPosts).catch(e=>setError(e.message))},[])
   return <section className="journal section-light"><div className="journal-heading"><h2>Blogs</h2></div>
     {error || (!posts?'Loading posts…':!posts.length?'The studio’s first post is on its way.':'')}
-    {posts?.map(post=><article key={post.id}><small>{new Date(post.created).toLocaleDateString()}</small><h3>{post.title}</h3>
-      <div className="blog-gallery">{Array.from({length:post.imageCount ?? post.hasImage},(_,index)=>
-        <img key={index} loading="lazy" alt={post.title+' — image '+(index+1)} src={'/api/blogs/'+post.id+'/image'+(index?'/'+index:'')}/>
+    <div className="blog-cards">{posts?.map(post=>{
+      const excerpt=post.body.trim().slice(0,160)
+      return <Link className="blog-card" key={post.id} to={'/blogs/'+post.id}>
+        {post.hasImage===1 && <img loading="lazy" alt="" src={'/api/blogs/'+post.id+'/image'}/>}
+        <small>{new Date(post.created).toLocaleDateString()}</small>
+        <h3>{post.title}</h3>
+        {excerpt && <p>{excerpt}{post.body.trim().length>160?'…':''}</p>}
+        <span>Read post ↗</span>
+      </Link>
+    })}</div></section>
+}
+export function BlogDetail() {
+  const id=useLocation().pathname.split('/').filter(Boolean).pop()
+  const [post,setPost]=useState(null),[error,setError]=useState('')
+  useEffect(()=>{
+    const controller=new AbortController()
+    setPost(null); setError('')
+    fetch('/api/blogs/'+encodeURIComponent(id),{signal:controller.signal}).then(response=>{
+      if (!response.ok) throw Error(response.status===404?'Post not found.':'Could not load this post.')
+      return response.json()
+    }).then(setPost).catch(e=>{if (!controller.signal.aborted) setError(e.message)})
+    return ()=>controller.abort()
+  },[id])
+  const links=post?.links ?? (post?.link?[post.link]:[])
+  return <main className="journal journal-page section-light"><Link to="/blogs">← All blogs</Link>
+    {post?<article><small>{new Date(post.created).toLocaleDateString()}</small><h1>{post.title}</h1>
+      <p>{post.body}</p>
+      <div className="blog-gallery">{Array.from({length:post.imageCount ?? post.hasImage},(_,i)=>
+        <img key={i} loading="lazy" alt={post.title+' — image '+(i+1)} src={'/api/blogs/'+post.id+'/image'+(i?'/'+i:'')}/>
       )}</div>
-      <p>{post.body}</p>{youtube(post.link) && <iframe loading="lazy" title={post.title} allowFullScreen src={'https://www.youtube-nocookie.com/embed/'+youtube(post.link)}/>}
-      {post.link && <a href={post.link} target="_blank" rel="noreferrer">{post.link} ↗</a>}</article>)}</section>
+      {links.length>0 && <section><h2 className="references-title">References</h2><ul>{links.map((url,i)=><li key={i}><a href={url} target="_blank" rel="noreferrer">{url} ↗</a>{youtube(url) && <iframe loading="lazy" title={post.title+' — video '+(i+1)} allowFullScreen src={'https://www.youtube-nocookie.com/embed/'+youtube(url)}/>}</li>)}</ul></section>}
+    </article>:<p role="status">{error || 'Loading post…'}</p>}
+  </main>
 }
 const instagramProfile = 'https://www.instagram.com/thuk.studio/'
 
@@ -71,13 +98,19 @@ export function Admin(){
           reader.onerror=()=>reject(Error('Could not read '+file.name))
           reader.readAsDataURL(file)
         })))
-        await api('blogs',{title:data.get('title'),body:data.get('body'),link:data.get('link'),images})
+        const links=data.get('links').split(/\r?\n/).map(value=>value.trim()).filter(Boolean)
+        for (const [index,link] of links.entries()) {
+          try {
+            if (!['https:','http:'].includes(new URL(link).protocol) || link.length>2048) throw Error()
+          } catch { throw Error('Check reference '+(index+1)+'. Use a complete http:// or https:// URL.') }
+        }
+        await api('blogs',{title:data.get('title'),body:data.get('body'),links,images})
         form.reset();setMessage('Published. Your post is now in Blogs.')
       }
     }catch(e){setMessage(e.message)}finally{setBusy(false)}
   }
   return <main className="journal journal-page section-light"><div className="journal-heading"><h2>{signed?'Write a blog':'Admin sign in'}</h2><Link to="/blogs">View blogs ↗</Link></div>
-    <form key={String(signed)} onSubmit={submit}>{signed?<><label>Title<input required maxLength={180} name="title"/></label><label>Post text<textarea name="body" rows={8} maxLength={50000}/></label><label>Images (up to 12, 2 MB each, 3 MB total)<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="images" multiple/></label><label>Link or YouTube video<input type="url" name="link" placeholder="https://"/></label></>:<div><label htmlFor="admin-password">Password</label><div className="password-row"><input id="admin-password" type={visible?'text':'password'} name="password" required autoComplete="current-password"/><button type="button" aria-label={visible?'Hide password':'Show password'} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={20}/>:<Eye size={20}/>}</button></div></div>}
+    <form key={String(signed)} onSubmit={submit}>{signed?<><label>Title<input required maxLength={180} name="title"/></label><label>Post text<textarea name="body" rows={8} maxLength={50000}/></label><label>Images (up to 12, 2 MB each, 3 MB total)<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="images" multiple/></label><label>Reference links or YouTube videos (one URL per line)<textarea name="links" rows={3} placeholder="https://"/></label></>:<div><label htmlFor="admin-password">Password</label><div className="password-row"><input id="admin-password" type={visible?'text':'password'} name="password" required autoComplete="current-password"/><button type="button" aria-label={visible?'Hide password':'Show password'} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={20}/>:<Eye size={20}/>}</button></div></div>}
     <button disabled={busy}>{busy?'Please wait…':signed?'Publish post':'Sign in'}</button></form>
     <p role="status">{message}</p>{signed && <button onClick={async()=>{try{await api('logout',{});setSigned(false);setMessage('')}catch(e){setMessage(e.message)}}}>Sign out</button>}</main>
 }

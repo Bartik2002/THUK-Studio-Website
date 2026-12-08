@@ -14,6 +14,10 @@ export const blogBlobs = {
     set: (token, expiry) => put(sessionPath(token),String(expiry),options),
     delete: token => token && del(sessionPath(token))
   },
+  async post(id) {
+    if (!/^[a-f0-9-]{36}$/.test(id)) return null
+    return JSON.parse(await read('blogs/posts/'+id+'.json'))
+  },
   async listPosts() {
     const posts = []
     let cursor
