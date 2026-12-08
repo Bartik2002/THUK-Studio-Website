@@ -1,4 +1,4 @@
-import React,{useState,useEffect,useRef} from 'react'
+import React,{useState,useEffect} from 'react'
 import {Link} from 'react-router-dom'
 import './journal.css'
 
@@ -26,18 +26,27 @@ export function Blogs() {
       <p>{post.body}</p>{youtube(post.link) && <iframe loading="lazy" title={post.title} allowFullScreen src={'https://www.youtube-nocookie.com/embed/'+youtube(post.link)}/>}
       {post.link && <a href={post.link} target="_blank" rel="noreferrer">{post.link} ↗</a>}</article>)}</section>
 }
-const profiles={Instagram:'https://www.instagram.com/thuk.studio/',LinkedIn:'https://www.linkedin.com/company/thukstudio'}
-function Feed({name,items}) {
-  const rail=useRef(null)
-  function scroll(direction){rail.current.scrollBy({left:direction*(rail.current.firstElementChild.offsetWidth+16),behavior:'smooth'})}
-  return <div className="feed"><div className="journal-heading"><h3>{name}</h3><a href={profiles[name]} target="_blank" rel="noreferrer">View profile ↗</a>
-    {items?.length>1 && <div><button aria-label={'Previous '+name+' post'} onClick={()=>scroll(-1)}>←</button><button aria-label={'Next '+name+' post'} onClick={()=>scroll(1)}>→</button></div>}</div>
-    {items?.length ? <div className="social-rail" ref={rail}>{items.map(item=><article key={item.url}>{item.video?<video controls playsInline preload="none" poster={item.image} src={item.video}/>:item.image && <img loading="lazy" alt="" src={item.image}/>}<p>{item.text}</p><a href={item.url} target="_blank" rel="noreferrer">Open post ↗</a></article>)}</div>:<p>{items===undefined?'Loading posts…':items===null?'See the latest posts on our profile.':'No public posts yet.'}</p>}</div>
-}
-export function Social(){
-  const [feeds,setFeeds]=useState({})
-  useEffect(()=>{api('social').then(setFeeds).catch(()=>setFeeds({Instagram:null,LinkedIn:null}))},[])
-  return <section className="journal section-dark"><h2>Social</h2>{Object.keys(profiles).map(name=><Feed key={name} name={name} items={feeds[name]}/>)}</section>
+const instagramProfile = 'https://www.instagram.com/thuk.studio/'
+
+export function Social() {
+  const [showFeed, setShowFeed] = useState(false)
+  return (
+    <section className="journal section-dark">
+      <h2>Social</h2>
+      <div className="feed">
+        <div className="journal-heading">
+          <h3>From Instagram</h3>
+          <a href={instagramProfile} target="_blank" rel="noreferrer">@thuk.studio ↗</a>
+        </div>
+        {showFeed ? (
+          <iframe className="instagram-profile" title="Latest posts from THUK Studio on Instagram"
+            src={instagramProfile + 'embed/'} referrerPolicy="strict-origin-when-cross-origin" />
+        ) : (
+          <button onClick={() => setShowFeed(true)}>Load Instagram feed ↗</button>
+        )}
+      </div>
+    </section>
+  )
 }
 export function Admin(){
   const [signed,setSigned]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState(false)

@@ -10,6 +10,7 @@ main.journal-page:has(>.journal){padding:0}
 .journal article p{white-space:pre-wrap;line-height:1.6;max-width:72ch}
 .journal article img,.journal video,.journal iframe{display:block;width:min(100%,680px);max-height:480px;object-fit:contain;margin:16px 0}
 .journal iframe{aspect-ratio:16/9;border:0}
+.journal .instagram-profile{width:min(100%,540px);height:clamp(420px,72vh,640px);max-height:none;aspect-ratio:auto;background:white}
 .mobile-menu{overflow-y:auto;padding-top:76px}
 .mobile-menu>a{flex-shrink:0}
 .social-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory}

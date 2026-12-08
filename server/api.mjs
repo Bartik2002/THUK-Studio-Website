@@ -3,7 +3,6 @@ import { DatabaseSync } from 'node:sqlite'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { socialFeed } from './social.mjs'
 
 export function studioApi(env) {
   const directory = resolve(env.STUDIO_DATA_DIR || '.studio-data')
@@ -54,7 +53,6 @@ export function studioApi(env) {
     const result = db.prepare('INSERT INTO posts(title,body,image,link,created) VALUES(?,?,?,?,?)').run(title.trim(),body,image,link,created)
     res.status(201).json({id:Number(result.lastInsertRowid)})
   })
-  app.get('/social',async(req,res) => res.json(await socialFeed(env)))
   app.use((err,req,res,next) => res.status(err.status || 500).json({error:'Request failed'}))
   return app
 }
