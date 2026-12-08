@@ -24,13 +24,22 @@ export const blogBlobs = {
     } while (cursor)
     return posts.filter(Boolean).sort((a,b)=>b.created.localeCompare(a.created))
   },
-  async image(id) {
-    return /^[a-f0-9-]{36}$/.test(id) && read('blogs/images/'+id)
+  async image(id,index) {
+    return /^[a-f0-9-]{36}$/.test(id) && read('blogs/images/'+id+(index?'-'+index:''))
   },
-  async save({image,...post}) {
+  async save({images,...post}) {
     const id = randomUUID()
-    if (image) await put('blogs/images/'+id,image,options)
-    await put('blogs/posts/'+id+'.json',JSON.stringify({...post,id,hasImage:Number(Boolean(image))}),options)
+    const uploaded = []
+    try {
+      for (const [index,image] of images.entries()) {
+        const blob = await put('blogs/images/'+id+(index?'-'+index:''),image,options)
+        uploaded.push(blob.url)
+      }
+      await put('blogs/posts/'+id+'.json',JSON.stringify({...post,id,imageCount:images.length,hasImage:Number(images.length>0)}),options)
+    } catch (error) {
+      if (uploaded.length) await del(uploaded).catch(()=>{})
+      throw error
+    }
     return id
   }
 }

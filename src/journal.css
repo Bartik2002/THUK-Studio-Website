@@ -19,3 +19,6 @@ main.journal-page:has(>.journal){padding:0}
 .journal input,.journal textarea{padding:12px;font:inherit;width:100%}
 .journal button{border:1px solid currentColor;padding:10px 16px}.journal form button{background:#ff5a1f;color:#111}
 @media(min-width:761px) and (max-width:1150px){.nav{gap:9px}.nav nav{gap:8px}.nav .talk-link{display:none}}
+.password-row{display:grid;grid-template-columns:minmax(0,1fr) 48px}
+.blog-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;max-width:1000px}
+.blog-gallery:empty{display:none}

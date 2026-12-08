@@ -11,9 +11,12 @@ function localStorage(env) {
   const db = new DatabaseSync(resolve(directory, 'studio.sqlite'))
   db.exec('CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY, title TEXT, body TEXT, image TEXT, link TEXT, created TEXT)')
   return {
-    listPosts: () => db.prepare("SELECT id,title,body,link,created,CASE WHEN image != '' THEN 1 ELSE 0 END AS hasImage FROM posts ORDER BY id DESC").all(),
-    image: id => db.prepare('SELECT image FROM posts WHERE id=?').get(id)?.image,
-    save: post => Number(db.prepare('INSERT INTO posts(title,body,image,link,created) VALUES(?,?,?,?,?)').run(post.title,post.body,post.image,post.link,post.created).lastInsertRowid),
+    listPosts: () => db.prepare("SELECT id,title,body,link,created,CASE WHEN image != '' THEN 1 ELSE 0 END AS hasImage, CASE WHEN json_valid(image) THEN json_array_length(image) WHEN image != '' THEN 1 ELSE 0 END AS imageCount FROM posts ORDER BY id DESC").all(),
+    image: (id,index) => {
+      const value = db.prepare('SELECT image FROM posts WHERE id=?').get(id)?.image
+      return value?.startsWith('[') ? JSON.parse(value)[index] : index===0 && value
+    },
+    save: post => Number(db.prepare('INSERT INTO posts(title,body,image,link,created) VALUES(?,?,?,?,?)').run(post.title,post.body,post.images.length ? JSON.stringify(post.images) : '',post.link,post.created).lastInsertRowid),
     sessions: new Map()
   }
 }
@@ -28,7 +31,7 @@ export function studioApi(env, storage = localStorage(env)) {
     if (req.method !== 'GET' && (!req.is('application/json') || (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host))) return res.sendStatus(403)
     next()
   })
-  app.use(express.json({limit:'3mb'}))
+  app.use(express.json({limit:'4.2mb'}))
   app.get('/session', async (req,res) => res.json({signedIn:await sessions.get(session(req)) > Date.now()}))
   app.post('/login', async (req,res) => {
     const now = Date.now()
@@ -48,8 +51,10 @@ export function studioApi(env, storage = localStorage(env)) {
   })
   app.post('/logout',async(req,res) => {await sessions.delete(session(req)); res.clearCookie('studio_session',{path:'/api'}).json({ok:true})})
   app.get('/blogs',async(req,res) => res.json(await storage.listPosts()))
-  app.get('/blogs/:id/image',async(req,res) => {
-    const image = await storage.image(req.params.id)
+  app.get(['/blogs/:id/image','/blogs/:id/image/:index'],async(req,res) => {
+    const index = Number(req.params.index ?? 0)
+    if (!Number.isInteger(index) || index<0 || index>=12) return res.sendStatus(404)
+    const image = await storage.image(req.params.id,index)
     if (!image) return res.sendStatus(404)
     const [prefix,data] = image.split(',')
     res.set('X-Content-Type-Options','nosniff').type(prefix.slice(5,-7)).send(Buffer.from(data,'base64'))
@@ -57,9 +62,18 @@ export function studioApi(env, storage = localStorage(env)) {
   app.post('/blogs',async(req,res) => {
     if (!(await sessions.get(session(req)) > Date.now())) return res.sendStatus(401)
     const {title,body,image='',link=''} = req.body || {}
+    const images = req.body?.images ?? (image ? [image] : [])
+    if (!Array.isArray(images) || images.length>12) return res.sendStatus(400)
+    let bytes = 0
+    for (const item of images) {
+      if (typeof item!=='string' || !/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(item)) return res.sendStatus(400)
+      const size = Buffer.byteLength(item.slice(item.indexOf(',')+1),'base64')
+      bytes += size
+      if (size>2*1024*1024 || bytes>3*1024*1024) return res.sendStatus(413)
+    }
     if (typeof title!=='string'||!title.trim()||title.length>180||typeof body!=='string'||body.length>50000||typeof link!=='string'||(link && !/^https?:\/\//i.test(link))||link.length>2048||typeof image!=='string'||(image && !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(image))) return res.sendStatus(400)
     const created = new Date().toISOString()
-    const id = await storage.save({title:title.trim(),body,image,link,created})
+    const id = await storage.save({title:title.trim(),body,images,link,created})
     res.status(201).json({id})
   })
   app.use((err,req,res,next) => res.status(err.status || 500).json({error:'Request failed'}))
