@@ -28,3 +28,31 @@
 .clock-units small, .update-clock p { font-size: 13px; }
 .update-clock p { margin-top: 10px; }
 @media (max-width: 760px) { .feature-grid, .update-inner { grid-template-columns: 1fr; } .update-clock { margin-top: 20px; } }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.research { padding-block: clamp(48px, 6vw, 96px); border-bottom: 1px solid var(--line); }
+.research h2 { font-size: clamp(38px, 4.4vw, 70px); line-height: 1.04; margin: 16px 0; }
+.research .lede { max-width: 62ch; }
+.metrics { margin: 32px 0 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.metrics > div { display: flex; flex-direction: column-reverse; justify-content: end; gap: 10px; border-top: 1px solid #735338; padding-top: 18px; }
+.metrics dt, .coverage { color: var(--muted); line-height: 1.45; }
+.metrics dd { margin: 0; color: var(--orange); font-size: clamp(35px, 4.3vw, 66px); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -.06em; }
+.coverage { max-width: 72ch; font-size: 14px; }
+.coverage a { text-decoration: underline; text-underline-offset: 3px; }
+.launch-price { border-left: 2px solid var(--orange); padding-left: 16px; margin: 26px 0; }
+.launch-price p { margin-bottom: 8px; color: var(--muted); font-size: 14px; }
+.launch-price strong { font-size: 36px; color: var(--orange); letter-spacing: -.06em; }
+.launch-price del { margin-right: 8px; color: var(--muted); }
+@media (max-width: 700px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .metrics dt { font-size: 14px; }
+}

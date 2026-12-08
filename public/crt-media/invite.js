@@ -51,3 +51,26 @@ function updateCountdown() {
   window.setTimeout(updateCountdown, 1000);
 }
 updateCountdown();
+
+const metrics = document.querySelector('.metrics');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (metrics && 'IntersectionObserver' in window && !reducedMotion.matches) {
+  const format = new Intl.NumberFormat('en-US');
+  const counters = Array.from(metrics.querySelectorAll('[data-counter]'));
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    const start = performance.now();
+    function draw(now) {
+      const elapsed = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 1100));
+      const progress = 1 - (1 - elapsed) ** 3;
+      for (const counter of counters) {
+        const value = Math.round(Number(counter.dataset.counter) * progress);
+        counter.textContent = format.format(value) + '+';
+      }
+      if (elapsed < 1) requestAnimationFrame(draw);
+    }
+    draw(start);
+  });
+  observer.observe(metrics);
+}
