@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#170f0a">
+  <title>CRT.OS — Request an invite | Thuk.studio</title>
+  <meta name="description" content="Turn a rough idea into a sourced angle, a shoot-ready script and a place on your calendar. Apply for free, invitation-only early access to CRT.OS by Thuk.studio.">
+  <meta property="og:title" content="CRT.OS by Thuk.studio — Your next reel starts here"><meta property="og:description" content="Go from an idea in your notes to a shoot-ready script. Free early access, by invitation."><meta property="og:image" content="https://www.thuk.studio/crt-media/dashboard.webp">
+  <link rel="canonical" href="https://www.thuk.studio/crt.os"><link rel="icon" href="/crt-media/icon.png"><link rel="stylesheet" href="/crt-media/invite.css">
+  <script type="module" src="/crt-media/invite.js"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="identity" href="/" aria-label="Thuk.studio homepage"><img src="/crt-media/wordmark.webp" alt="CRT.OS" width="94" height="39"><span>by Thuk.studio</span></a>
+    <nav aria-label="Product"><a class="tourlink" href="#tour">Product tour</a><a href="/crt.os/app">Open workspace <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div class="intro">
+        <p class="signal"><i></i> Free early access · Invite only</p>
+        <h1>That reel in <br>your notes?<br><em>Let’s shoot it.</em></h1>
+        <p class="lede">Give CRT.OS the messy version. Find an angle worth filming, write it in your voice, and walk into the shoot knowing exactly what to say.</p>
+        <a class="cta" href="#apply">Request an invite <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="hero-shot">
+        <div class="screenshot-frame"><img src="/crt-media/dashboard.webp" width="1781" height="1202" fetchpriority="high" alt="CRT.OS dashboard with a café’s planned content, publishing cadence and production pipeline"></div>
+        <figcaption><span>Inside CRT.OS</span> The production dashboard</figcaption>
+      </figure>
+    </section>
+    <section id="tour" class="tour">
+      <div class="wrap">
+        <p class="eyebrow">The product tour</p>
+        <div class="section-head"><h2>One coffee reel.<br><em>Start to finish.</em></h2>
+          <p>Say you run a café and want to show people how to make a better pour-over. Research Brain can find a source-backed angle. Here’s where you take it next.</p></div>
+        <nav class="views" aria-label="Explore the product screenshots"><a href="#script" data-slide="script">Script Studio</a><a href="#storyboard" data-slide="storyboard">Storyboard</a><a href="#calendar" data-slide="calendar">Content calendar</a></nav>
+        <article id="script" class="slide">
+          <div class="slide-copy"><h3>Write the line you’d actually say.</h3><p>Work through the hook and the spoken script section by section. Edit the line that reads like an ad, approve your take, then open it in the teleprompter.</p></div>
+          <a class="shot" href="/crt-media/script.webp" target="_blank" rel="noopener"><img src="/crt-media/script.webp" loading="lazy" width="1781" height="1202" alt="Script Studio showing editable sections for a pour-over coffee reel"><span>View full screenshot ↗</span></a></article>
+        <article id="storyboard" class="slide">
+          <div class="slide-copy"><h3>Give every line a shot.</h3><p>Turn the spoken script into a visual plan. See the framing, B-roll, on-screen text and edit directions together before anyone picks up a camera.</p></div>
+          <a class="shot" href="/crt-media/storyboard.webp" target="_blank" rel="noopener"><img src="/crt-media/storyboard.webp" loading="lazy" width="1781" height="1202" alt="Visual Storyboard showing scene timings and production directions"><span>View full screenshot ↗</span></a></article>
+        <article id="calendar" class="slide">
+          <div class="slide-copy"><h3>Give the reel a release date.</h3><p>Put the coffee reel beside the founder story and next week’s menu reveal. Each slot keeps its platform, production brief and linked project together.</p></div>
+          <a class="shot" href="/crt-media/calendar.webp" target="_blank" rel="noopener"><img src="/crt-media/calendar.webp" loading="lazy" width="1781" height="1202" alt="Content calendar with café stories, coffee tutorials and release dates"><span>View full screenshot ↗</span></a></article>
+      </div>
+    </section>
+    <section class="apply wrap" id="apply">
+      <div><p class="signal"><i></i> Early access applications</p><h2>Come make<br><em>something.</em></h2>
+        <p class="lede">We’re opening CRT.OS to founders and creators by invitation. Access is free during early access. A paid version comes later.</p>
+        <p class="small">Thuk.studio reviews each request. If you’re invited, we’ll contact you at the email you leave here.</p></div>
+      <form id="invite-form" action="/api/crt-invitations" method="post">
+        <label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="100" required>
+        <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label for="reason">Why do you want to use CRT.OS? <small>Optional</small></label><textarea id="reason" name="reason" rows="3" maxlength="1500"></textarea>
+        <div class="trap" aria-hidden="true" inert><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="cta" type="submit">Request my invite <span aria-hidden="true">↗</span></button>
+        <p class="result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <footer class="wrap"><a href="/">Thuk.studio ↗</a><a href="mailto:hello@thuk.studio">hello@thuk.studio</a></footer>
+</body>
+</html>
