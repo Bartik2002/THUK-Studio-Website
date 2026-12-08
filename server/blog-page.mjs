@@ -7,7 +7,7 @@ export function blogPage(storage,loadTemplate) {
     const post=typeof segment==='string' && await storage.post(blogId(segment))
     if (!post) return res.status(404).send('Post not found.')
     const path=blogPath(post)
-    if (segment!==decodeURIComponent(path.slice(6))) return res.redirect(308,path)
+    if (segment!==decodeURIComponent(path.split('/').pop())) return res.redirect(308,path)
     const origin='https://www.thuk.studio'
     const url=origin+path
     const title=escape(post.title)
