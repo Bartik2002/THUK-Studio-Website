@@ -1,8 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": { "api/blog-page.js": { "includeFiles": "dist/index.html" } },
   "headers": [{ "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }],
   "rewrites": [
-    { "source": "/blogs/:id", "destination": "/index.html" },
+    { "source": "/blogs/:segment", "destination": "/api/blog-page?segment=:segment" },
     { "source": "/api/blogs/:id", "destination": "/api/journal?route=blogs/:id" },
     { "source": "/api/blogs/:id/image/:index", "destination": "/api/journal?route=blogs/:id/image/:index" },
     { "source": "/api/:route(blogs|session|login|logout)", "destination": "/api/journal?route=:route" },

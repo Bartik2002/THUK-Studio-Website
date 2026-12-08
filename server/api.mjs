@@ -4,7 +4,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-function localStorage(env) {
+export function localStorage(env) {
   const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite')
   const directory = resolve(env.STUDIO_DATA_DIR || '.studio-data')
   mkdirSync(directory, { recursive: true, mode: 0o700 })

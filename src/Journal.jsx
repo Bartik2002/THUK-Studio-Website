@@ -2,6 +2,7 @@ import React,{useState,useEffect} from 'react'
 import {Link,useLocation} from 'react-router-dom'
 import {Eye, EyeOff} from 'lucide-react'
 import './journal.css'
+import {blogId,blogPath,articleBlocks} from './blog-format.mjs'
 
 async function api(path,data) {
   const response = await fetch('/api/'+path,data === undefined ? {} : {
@@ -24,17 +25,17 @@ export function Blogs() {
     {error || (!posts?'Loading posts…':!posts.length?'The studio’s first post is on its way.':'')}
     <div className="blog-cards">{posts?.map(post=>{
       const excerpt=post.body.trim().slice(0,160)
-      return <Link className="blog-card" key={post.id} to={'/blogs/'+post.id}>
+      return <a className="blog-card" key={post.id} href={blogPath(post)}>
         {post.hasImage===1 && <img loading="lazy" alt="" src={'/api/blogs/'+post.id+'/image'}/>}
         <small>{new Date(post.created).toLocaleDateString()}</small>
         <h3>{post.title}</h3>
         {excerpt && <p>{excerpt}{post.body.trim().length>160?'…':''}</p>}
         <span>Read post ↗</span>
-      </Link>
+      </a>
     })}</div></section>
 }
 export function BlogDetail() {
-  const id=useLocation().pathname.split('/').filter(Boolean).pop()
+  const id=blogId(useLocation().pathname.split('/').filter(Boolean).pop())
   const [post,setPost]=useState(null),[error,setError]=useState('')
   useEffect(()=>{
     const controller=new AbortController()
@@ -48,10 +49,9 @@ export function BlogDetail() {
   const links=post?.links ?? (post?.link?[post.link]:[])
   return <main className="journal journal-page section-light"><Link to="/blogs">← All blogs</Link>
     {post?<article><small>{new Date(post.created).toLocaleDateString()}</small><h1>{post.title}</h1>
-      <p>{post.body}</p>
-      <div className="blog-gallery">{Array.from({length:post.imageCount ?? post.hasImage},(_,i)=>
-        <img key={i} loading="lazy" alt={post.title+' — image '+(i+1)} src={'/api/blogs/'+post.id+'/image'+(i?'/'+i:'')}/>
-      )}</div>
+      {articleBlocks(post).map((block,i)=>block.src
+        ? <img key={i} loading={i===0?'eager':'lazy'} src={block.src} alt={block.alt}/>
+        : <p key={i}>{block.text}</p>)}
       {links.length>0 && <section><h2 className="references-title">References</h2><ul>{links.map((url,i)=><li key={i}><a href={url} target="_blank" rel="noreferrer">{url} ↗</a>{youtube(url) && <iframe loading="lazy" title={post.title+' — video '+(i+1)} allowFullScreen src={'https://www.youtube-nocookie.com/embed/'+youtube(url)}/>}</li>)}</ul></section>}
     </article>:<p role="status">{error || 'Loading post…'}</p>}
   </main>
