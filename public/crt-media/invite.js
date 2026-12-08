@@ -55,7 +55,6 @@ updateCountdown();
 const metrics = document.querySelector('.metrics');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 if (metrics && 'IntersectionObserver' in window && !reducedMotion.matches) {
-  const format = new Intl.NumberFormat('en-US');
   const counters = Array.from(metrics.querySelectorAll('[data-counter]'));
   const observer = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
@@ -66,7 +65,7 @@ if (metrics && 'IntersectionObserver' in window && !reducedMotion.matches) {
       const progress = 1 - (1 - elapsed) ** 3;
       for (const counter of counters) {
         const value = Math.round(Number(counter.dataset.counter) * progress);
-        counter.textContent = format.format(value) + '+';
+        counter.textContent = String(value) + '+';
       }
       if (elapsed < 1) requestAnimationFrame(draw);
     }
