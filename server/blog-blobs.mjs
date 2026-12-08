@@ -1,0 +1,36 @@
+import { createHash, randomUUID } from 'node:crypto'
+import { get, put, list, del } from '@vercel/blob'
+
+const options = {access:'private', addRandomSuffix:false}
+async function read(path) {
+  const blob = await get(path,{access:'private',useCache:false})
+  return blob && new Response(blob.stream).text()
+}
+const sessionPath = token => 'blog-sessions/'+createHash('sha256').update(token).digest('hex')
+
+export const blogBlobs = {
+  sessions: {
+    get: async token => token && Number(await read(sessionPath(token))),
+    set: (token, expiry) => put(sessionPath(token),String(expiry),options),
+    delete: token => token && del(sessionPath(token))
+  },
+  async listPosts() {
+    const posts = []
+    let cursor
+    do {
+      const page = await list({prefix:'blogs/posts/',limit:50,cursor})
+      posts.push(...await Promise.all(page.blobs.map(async blob => JSON.parse(await read(blob.pathname)))))
+      cursor = page.cursor
+    } while (cursor)
+    return posts.filter(Boolean).sort((a,b)=>b.created.localeCompare(a.created))
+  },
+  async image(id) {
+    return /^[a-f0-9-]{36}$/.test(id) && read('blogs/images/'+id)
+  },
+  async save({image,...post}) {
+    const id = randomUUID()
+    if (image) await put('blogs/images/'+id,image,options)
+    await put('blogs/posts/'+id+'.json',JSON.stringify({...post,id,hasImage:Number(Boolean(image))}),options)
+    return id
+  }
+}

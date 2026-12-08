@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/api/:route(blogs|session|login|logout)", "destination": "/api/journal?route=:route" },
+    { "source": "/api/blogs/:id/image", "destination": "/api/journal?route=blogs/:id/image" },
+    { "source": "/:page(blogs|admin)", "destination": "/index.html" },
     { "source": "/crt.os", "destination": "/crt-invitation.html" },
     { "source": "/crt.os/app", "destination": "https://creator-os-eta-one.vercel.app/" },
     { "source": "/crt.os/app/api/:path*", "destination": "https://creator-os-eta-one.vercel.app/api/:path*" },
