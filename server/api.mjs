@@ -27,7 +27,12 @@ export function localStorage(env) {
       return value?.startsWith('[') ? JSON.parse(value)[index] : index===0 && value
     },
     save: post => Number(db.prepare('INSERT INTO posts(title,body,image,link,created,reference_urls) VALUES(?,?,?,?,?,?)').run(post.title,post.body,post.images.length ? JSON.stringify(post.images) : '',post.link,post.created,JSON.stringify(post.links)).lastInsertRowid),
-    sessions: new Map()
+    sessions: new Map(),
+    update(id,post) {
+      const image = post.images === undefined ? null : post.images.length ? JSON.stringify(post.images) : ''
+      db.prepare('UPDATE posts SET title=?,body=?,link=?,reference_urls=?,image=COALESCE(?,image) WHERE id=?')
+        .run(post.title,post.body,post.link,JSON.stringify(post.links),image,id)
+    }
   }
 }
 export function studioApi(env, storage = localStorage(env)) {
@@ -73,7 +78,7 @@ export function studioApi(env, storage = localStorage(env)) {
     const [prefix,data] = image.split(',')
     res.set('X-Content-Type-Options','nosniff').type(prefix.slice(5,-7)).send(Buffer.from(data,'base64'))
   })
-  app.post('/blogs',async(req,res) => {
+  app.post(['/blogs','/blogs/:id'],async(req,res) => {
     if (!(await sessions.get(session(req)) > Date.now())) return res.sendStatus(401)
     const {title,body,image='',link=''} = req.body || {}
     const links = req.body?.links ?? (link ? [link] : [])
@@ -92,7 +97,14 @@ export function studioApi(env, storage = localStorage(env)) {
     }
     if (typeof title!=='string'||!title.trim()||title.length>180||typeof body!=='string'||body.length>50000||typeof link!=='string'||(link && !/^https?:\/\//i.test(link))||link.length>2048||typeof image!=='string'||(image && !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(image))) return res.sendStatus(400)
     const created = new Date().toISOString()
-    const id = await storage.save({title:title.trim(),body,images,links,link:links[0] || '',created})
+    const fields = {title:title.trim(),body,links,link:links[0] || ''}
+    if (req.params.id) {
+      const existing = await storage.post(req.params.id)
+      if (!existing) return res.sendStatus(404)
+      await storage.update(req.params.id,{...fields,images:req.body.images === undefined ? undefined : images},existing)
+      return res.json({id:existing.id})
+    }
+    const id = await storage.save({...fields,images,created})
     res.status(201).json({id})
   })
   app.use((err,req,res,next) => res.status(err.status || 500).json({error:'Request failed'}))

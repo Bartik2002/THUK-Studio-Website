@@ -27,3 +27,8 @@ main.journal-page:has(>.journal){padding:0}
 .blog-card img{width:100%;aspect-ratio:16/9;object-fit:cover}
 .blog-card p{line-height:1.5;margin:0}.blog-card span{margin-top:auto;padding-top:12px;text-decoration:underline}
 .journal .references-title{font-size:1.5rem;margin-top:2rem}
+.published-posts{max-width:660px;margin:24px 0 36px}
+.published-posts ul{list-style:none;padding:0}
+.published-posts li{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid currentColor;padding:10px 0}
+#blog-editor{scroll-margin-top:100px}
+#blog-editor input[type=checkbox]{width:auto;justify-self:start}

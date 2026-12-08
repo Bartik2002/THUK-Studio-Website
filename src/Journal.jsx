@@ -80,8 +80,16 @@ export function Social() {
 }
 export function Admin(){
   const [visible,setVisible]=useState(false)
+  const [editing,setEditing]=useState(null)
+  const [posts,setPosts]=useState(null)
+  const [revision,setRevision]=useState(0)
   const [signed,setSigned]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState(false)
   useEffect(()=>{api('session').then(data=>setSigned(data.signedIn)).catch(e=>setMessage(e.message))},[])
+  useEffect(()=>{
+    let active=true
+    if(signed) api('blogs').then(list=>{if(active)setPosts(list)}).catch(e=>{if(active)setMessage(e.message)})
+    return ()=>{active=false}
+  },[signed,revision])
   async function submit(event){
     event.preventDefault()
     const form=event.currentTarget,data=new FormData(form)
@@ -104,13 +112,25 @@ export function Admin(){
             if (!['https:','http:'].includes(new URL(link).protocol) || link.length>2048) throw Error()
           } catch { throw Error('Check reference '+(index+1)+'. Use a complete http:// or https:// URL.') }
         }
-        await api('blogs',{title:data.get('title'),body:data.get('body'),links,images})
-        form.reset();setMessage('Published. Your post is now in Blogs.')
+        const payload={title:data.get('title'),body:data.get('body'),links}
+        if(!editing || files.length || data.has('removeImages')) payload.images=images
+        await api(editing?'blogs/'+editing.id:'blogs',payload)
+        form.reset()
+        setEditing(null)
+        setRevision(value=>value+1)
+        setMessage(editing?'Changes saved.':'Published. Your post is now in Blogs.')
       }
     }catch(e){setMessage(e.message)}finally{setBusy(false)}
   }
-  return <main className="journal journal-page section-light"><div className="journal-heading"><h2>{signed?'Write a blog':'Admin sign in'}</h2><Link to="/blogs">View blogs ↗</Link></div>
-    <form key={String(signed)} onSubmit={submit}>{signed?<><label>Title<input required maxLength={180} name="title"/></label><label>Post text<textarea name="body" rows={8} maxLength={50000}/></label><label>Images (up to 12, 2 MB each, 3 MB total)<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="images" multiple/></label><label>Reference links or YouTube videos (one URL per line)<textarea name="links" rows={3} placeholder="https://"/></label></>:<div><label htmlFor="admin-password">Password</label><div className="password-row"><input id="admin-password" type={visible?'text':'password'} name="password" required autoComplete="current-password"/><button type="button" aria-label={visible?'Hide password':'Show password'} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={20}/>:<Eye size={20}/>}</button></div></div>}
-    <button disabled={busy}>{busy?'Please wait…':signed?'Publish post':'Sign in'}</button></form>
-    <p role="status">{message}</p>{signed && <button onClick={async()=>{try{await api('logout',{});setSigned(false);setMessage('')}catch(e){setMessage(e.message)}}}>Sign out</button>}</main>
+  return <main className="journal journal-page section-light"><div className="journal-heading"><h2>{signed?(editing?'Edit blog':'Write a blog'):'Admin sign in'}</h2><Link to="/blogs">View blogs ↗</Link></div>
+    {signed && <section className="published-posts" aria-label="Published posts">
+      <h3>Published posts</h3>
+      {posts===null?<p>Loading posts…</p>:posts.length===0?<p>No published posts yet.</p>:
+        <ul>{posts.map(post=><li key={post.id}><span>{post.title}</span>
+          <button type="button" disabled={busy} onClick={()=>{setEditing(post);setMessage('');document.getElementById('blog-editor')?.scrollIntoView({block:'start'})}}>Edit</button>
+        </li>)}</ul>}
+    </section>}
+    <form id="blog-editor" key={String(signed)+(editing?.id ?? "new")} onSubmit={submit}>{signed?<><label>Title<input required maxLength={180} name="title" defaultValue={editing?.title ?? ""}/></label><label>Post text<textarea name="body" defaultValue={editing?.body ?? ""} rows={8} maxLength={50000}/></label>{editing && <p>Editing <strong>{editing.title}</strong>. Choose files to replace the image gallery, or leave the file picker empty to keep it.</p>}{editing?.hasImage===1 && <label><input type="checkbox" name="removeImages"/> Remove existing images</label>}<label>Images (up to 12, 2 MB each, 3 MB total)<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="images" multiple/></label><label>Reference links or YouTube videos (one URL per line)<textarea name="links" defaultValue={(editing?.links ?? (editing?.link?[editing.link]:[])).join("\n")} rows={3} placeholder="https://"/></label></>:<div><label htmlFor="admin-password">Password</label><div className="password-row"><input id="admin-password" type={visible?'text':'password'} name="password" required autoComplete="current-password"/><button type="button" aria-label={visible?'Hide password':'Show password'} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={20}/>:<Eye size={20}/>}</button></div></div>}
+    <button disabled={busy}>{busy?'Please wait…':signed?(editing?'Save changes':'Publish post'):'Sign in'}</button>{editing && <button type="button" disabled={busy} onClick={()=>{setEditing(null);setMessage('')}}>Cancel edit</button>}</form>
+    <p role="status">{message}</p>{signed && <button disabled={busy} onClick={async()=>{try{await api('logout',{});setEditing(null);setPosts(null);setSigned(false);setMessage('')}catch(e){setMessage(e.message)}}}>Sign out</button>}</main>
 }
