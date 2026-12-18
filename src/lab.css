@@ -81,10 +81,10 @@ html[data-theme="light"] .nav.lab-nav { background: #f9f4edf5; border-color: #21
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1.23;
+  aspect-ratio: 1.15;
   object-fit: cover;
-  object-position: 63% center;
-  background: #26140b;
+  object-position: center 14%;
+  background: var(--lab-surface);
 }
 
 .lab-metrics {
@@ -155,7 +155,7 @@ html[data-theme="light"] .nav.lab-nav { background: #f9f4edf5; border-color: #21
   .lab-hero h1 span { display: inline; }
   .lab-role { margin-top: 16px; }
   .lab-intro { margin-bottom: 20px; }
-  .lab-hero-art img { aspect-ratio: 1.65; }
+  .lab-hero-art img { aspect-ratio: 1; }
   .lab-experiments { scroll-margin-top: 64px; }
   .lab-experiment-grid { grid-template-columns: minmax(0, 1fr); }
 }

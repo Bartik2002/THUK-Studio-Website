@@ -42,7 +42,13 @@ export default function BartikSaha() {
           <a className="lab-button" href="#experiments">Explore the experiments <ArrowDown size={18} aria-hidden="true" /></a>
         </div>
         <div className="lab-hero-art">
-          <img src="/lab/prototype-desk.jpg" width="1280" height="853" alt="" fetchPriority="high" />
+          <img
+            src="/lab/bartik-saha.jpg"
+            width="1394"
+            height="1440"
+            alt="Bartik Saha speaking into a microphone at Startup Carnival"
+            fetchPriority="high"
+          />
         </div>
       </section>
 
