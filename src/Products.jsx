@@ -4,7 +4,7 @@ import { ArrowUpRight, ArrowLeft, Moon, Smartphone, Sun } from 'lucide-react'
 import './products.css'
 
 const detail = '/products/rflx365-ai'
-const access = 'mailto:hello@thuk.studio?subject=RFLX365%20AI%20access%20request'
+const appUrl = 'https://rflx365.thuk.studio/'
 const views = [
   ['Dark', 'dashboard', Moon],
   ['Light', 'light', Sun],
@@ -58,7 +58,7 @@ export function Rflx() {
           <h2>Reflect. Refine. Repeat.</h2>
           <p>Build a routine around your day. Check off habits, log your energy and start a focus timer from one dashboard.</p>
           <p>At the end of the week, ask RFLX AI what helped you stay consistent. You choose which records it can use.</p>
-          <a className="rflx-access" href={access}>Request access <ArrowUpRight size={20}/></a>
+          <a className="rflx-access" href={appUrl}>Open RFLX365 AI <ArrowUpRight size={20}/></a>
         </div>
         <figure>
           <div className="preview-stage">
