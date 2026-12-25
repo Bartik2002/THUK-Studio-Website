@@ -1,0 +1,133 @@
+.studio-products {
+  min-height: 100svh;
+  padding: clamp(118px, 9.6vw, 180px) 5vw 8vw;
+}
+.studio-products h1 {
+  font: 600 clamp(3rem, 8.8vw, 11rem)/1 var(--thuk-text);
+  letter-spacing: -.08em;
+  margin: 0 0 3vw;
+}
+.studio-products h1 span, .studio-item:hover h2 svg, .products-back:hover {
+  color: var(--orange);
+}
+.product-list, .rflx-lead {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3vw;
+}
+.product-art, .preview-stage {
+  background: radial-gradient(ellipse at top, #2784af, #03162e);
+  aspect-ratio: 1.64;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  margin-bottom: 24px;
+}
+.studio-item:nth-child(2) .product-art {
+  background: radial-gradient(ellipse at top, #cc793d, #25150c);
+}
+.product-art img {
+  display: block;
+  width: 86%;
+  margin-top: 8%;
+  border-radius: 9px;
+  box-shadow: 0 6px 30px #0006;
+  transition: transform .4s;
+}
+.studio-item:hover img { transform: translateY(-3%); }
+.product-meta, .products-back {
+  font: 500 11px var(--thuk-text);
+  letter-spacing: .12em;
+}
+.studio-item h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0;
+  font-size: clamp(32px, 3.5vw, 70px);
+  letter-spacing: -.065em;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.studio-item h2 svg { width: .9em; height: .9em; stroke-width: 1.5; }
+.studio-products p {
+  margin: 0 0 1em;
+  max-width: 47ch;
+  opacity: .8;
+  font-size: clamp(15px, 1.22vw, 22px);
+  line-height: 1.6;
+}
+.products-back, .rflx-access {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+}
+.rflx-lead {
+  margin-top: 3vw;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 5vw;
+}
+.rflx-lead h1 { font-size: 6.25vw; margin-bottom: 20px; }
+.rflx-lead h2 { font: 500 clamp(26px, 2.45vw, 54px)/1.2 var(--thuk-script); margin: 0 0 24px; }
+.rflx-access {
+  background: var(--orange);
+  color: #080808;
+  border-radius: 40px;
+  font-weight: 500;
+  padding: 14px 22px;
+  margin-top: 12px;
+}
+.rflx-access:hover { background: #ff814b; }
+.rflx-lead figure { margin: 0; }
+.preview-stage { aspect-ratio: 1.5; position: relative; margin-bottom: 12px; }
+.preview-stage img { position: absolute; height: 100%; width: 100%; object-fit: contain; }
+.rflx-lead figcaption, .rflx-lead figcaption div, .rflx-lead button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rflx-lead figcaption { justify-content: space-between; gap: 12px; }
+.rflx-lead button {
+  font-size: 13px;
+  min-height: 42px;
+  padding-inline: 12px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+}
+.rflx-lead button[aria-pressed=true] { color: var(--ink); background: var(--paper); }
+html[data-theme="light"] .rflx-lead button[aria-pressed=true] { color: white; background: #151515; }
+.rflx-lead button:hover { border-color: var(--orange); }
+
+/* Keep the full navigation on one line as the product catalogue grows. */
+@media (min-width: 761px) and (max-width: 1220px) {
+  .nav { gap: 1.6vw; padding-inline: 2.4vw; }
+  .nav nav { gap: 1.25vw; }
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  .nav .talk-link { display: none; }
+  .nav .theme-toggle span { display: none; }
+}
+@media (max-width: 850px) {
+  .nav nav, .nav .talk-link { display: none; }
+  .nav .theme-toggle { margin-left: auto; }
+  .nav .menu-btn { display: grid; place-items: center; margin: 0; }
+  .nav:has(+ .mobile-menu) { background: var(--orange); color: #111; }
+  .mobile-menu { overflow-y: auto; padding-top: 84px; color: #080808; }
+  .mobile-menu-top { display: none; }
+  .mobile-menu a { font-size: clamp(26px, 4.1svh, 46px); padding-block: 1svh; }
+  .product-list, .rflx-lead { grid-template-columns: 100%; gap: 36px; }
+  .studio-products { padding-block: 108px 68px; }
+  .studio-products h1 { font-size: 14vw; margin-bottom: 24px; }
+  .rflx-lead { margin-top: 28px; }
+  .rflx-lead h1 { margin-bottom: 12px; }
+  .product-art { margin-bottom: 16px; }
+  .rflx-lead button { padding-inline: 9px; }
+  .preview-stage:has(img[src*="mobile"]) { aspect-ratio: auto; height: min(73svh, 760px); }
+}
+@media (max-width: 850px) {
+  .rflx-lead figure { display: flex; flex-direction: column-reverse; gap: 14px; }
+  .preview-stage { margin-bottom: 0; }
+}
